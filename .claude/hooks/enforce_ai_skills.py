@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: enforces the AGENTS.md capabilities-layer convention.
+"""PreToolUse hook: enforces the CLAUDE.md capabilities-layer convention.
 
-Before an Edit/Write touches a file matching a row in AGENTS.md's
+Before an Edit/Write touches a file matching a row in CLAUDE.md's
 "File pattern -> Load this context" table, this injects that row's
 `.claude/skills/*/SKILL.md` file into the model's context (once per
 session per skill), so the standards are actually loaded instead of
@@ -17,16 +17,16 @@ import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-AGENTS_MD = REPO_ROOT / "AGENTS.md"
+RULES_MD = REPO_ROOT / "CLAUDE.md"
 
 # Matches rows like: | `*.go` | `.claude/skills/go-standards/SKILL.md` |
 TABLE_ROW_RE = re.compile(r"\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|")
 
 
 def load_table():
-    """Parse (glob_pattern, skill_relpath) pairs out of AGENTS.md."""
+    """Parse (glob_pattern, skill_relpath) pairs out of CLAUDE.md."""
     try:
-        text = AGENTS_MD.read_text()
+        text = RULES_MD.read_text()
     except OSError:
         return []
     return TABLE_ROW_RE.findall(text)
@@ -50,7 +50,7 @@ def main():
         None,
     )
     if match is None:
-        return  # no row in AGENTS.md covers this file type; allow silently
+        return  # no row in CLAUDE.md covers this file type; allow silently
 
     pattern, skill_rel = match
     skill_path = REPO_ROOT / skill_rel
@@ -58,14 +58,14 @@ def main():
     if not skill_path.is_file():
         print(json.dumps({
             "systemMessage": (
-                f"AGENTS.md maps {pattern} -> {skill_rel}, but that skill "
+                f"CLAUDE.md maps {pattern} -> {skill_rel}, but that skill "
                 f"file doesn't exist. Proceeding without loaded standards."
             ),
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
                 "additionalContext": (
-                    f"[AGENTS.md capabilities layer] No skill file found at "
-                    f"{skill_rel} for {pattern} files. Per AGENTS.md, note "
+                    f"[CLAUDE.md capabilities layer] No skill file found at "
+                    f"{skill_rel} for {pattern} files. Per CLAUDE.md, note "
                     f"that a skill file is missing and proceed with general "
                     f"best practice."
                 ),
@@ -84,7 +84,7 @@ def main():
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
                 "additionalContext": (
-                    f"[AGENTS.md capabilities layer] Reminder: keep "
+                    f"[CLAUDE.md capabilities layer] Reminder: keep "
                     f"following {skill_rel} ({pattern} standards, already "
                     f"loaded this session) for this edit."
                 ),
@@ -101,8 +101,8 @@ def main():
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "additionalContext": (
-                f"[AGENTS.md capabilities layer] Editing a {pattern} file. "
-                f"Per AGENTS.md, load and follow these standards from "
+                f"[CLAUDE.md capabilities layer] Editing a {pattern} file. "
+                f"Per CLAUDE.md, load and follow these standards from "
                 f"{skill_rel} for this and every later {pattern} edit in "
                 f"this task:\n\n{skill_content}"
             ),
