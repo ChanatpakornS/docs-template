@@ -8,7 +8,7 @@
             "type": "command",
             "command": "python3 .claude/hooks/enforce_ai_skills.py",
             "timeout": 15,
-            "statusMessage": "Checking AGENTS.md capabilities layer..."
+            "statusMessage": "Checking CLAUDE.md capabilities layer..."
           }
         ]
       }
