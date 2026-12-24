@@ -18,7 +18,7 @@ the work by reading a few short pages.
 
 - No application code or stack choice. `src/` stays stack-neutral.
 - No `Makefile`, scripts, git hooks, CI, or team roles.
-- No `docs/standards/`. Standards stay in `.claude/skills/`.
+- No coding standards. Each project adds its own.
 
 ## Anti-goals
 
@@ -28,8 +28,6 @@ the work by reading a few short pages.
 
 ## Constraints
 
-- The capabilities table in `CLAUDE.md` keeps its format, and its hook
-  keeps working.
 - `CLAUDE.md` stays the single, tool-agnostic copy of the rules.
 
 ## Approaches
@@ -65,11 +63,11 @@ docs/
 - `CLAUDE.md` states the single-session rule: do not spawn a specialist because
   a task matches its role. Spawn only when the user asks, or when the work cannot
   fit in one session; then state the reason and ask first.
-- The three existing roles stay as optional checklists the main session can
-  follow itself. The rules no longer tell the agent to dispatch them.
 - `AGENTS.md` is merged into `CLAUDE.md` and removed (user, 2026-12-24, after the
-  first approval). The hook reads its table from `CLAUDE.md`. Tools that look for
-  `AGENTS.md` need a pointer.
+  first approval). Tools that look for `AGENTS.md` need a pointer.
+- `.claude/` keeps only `settings.json` (user, 2026-12-24, after the first
+  approval). The skills, roles, document templates, and capabilities hook are
+  removed, and so is the hook's entry in `settings.json`.
 - `src/.gitkeep` keeps the empty source directory in a fresh clone.
 - `README.md` describes the new layout.
 
